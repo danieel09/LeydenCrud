@@ -1,11 +1,12 @@
 import os
+import graphene
+
 from pymongo import MongoClient 
 from flask import Flask
+from graphql_server.flask.views import GraphQLView
+from bson.objectid import ObjectId
 
-from flask import Flask
-from flask_graphql import GraphQLView
-
-import graphene
+app = Flask(__name__)   
 
 MONGO_URI = os.getenv('MONGO_URI', "mongodb://localhost:27017/")
 client = MongoClient(MONGO_URI)
@@ -32,7 +33,7 @@ class Query(graphene.ObjectType):
     Calentadores = graphene.List(Calnt)
 
     def resolve_Calentador(self, info, id):
-        calentador_data = collection.find_one({'_id': id})
+        calentador_data = collection.find_one({'_id': ObjectId(id)})
         if calentador_data:
             return Calnt(
                 id=str(calentador_data['_id']),
@@ -120,7 +121,7 @@ class deleteCalent(graphene.Mutation):
     ok = graphene.Boolean()
 
     def mutate(self, info, id):
-        result = collection.delete_one({'_id': id})
+        result = collection.delete_one({'_id': ObjectId(id)})
         return deleteCalent(ok=result.deleted_count > 0)
 
 class updateCalent(graphene.Mutation):
@@ -136,6 +137,8 @@ class updateCalent(graphene.Mutation):
         medidas = graphene.String()
         capTermica = graphene.String()
         precio = graphene.String()
+
+    ok = graphene.Boolean()
 
     def mutate(self, info, id, name=None, capCal=None, amp=None, kw=None, calibre=None, interruptor=None, capAgua=None, medidas=None, capTermica=None, precio=None):
         update_data = {}
@@ -160,7 +163,7 @@ class updateCalent(graphene.Mutation):
         if precio is not None:
             update_data['precio'] = precio
 
-        result = collection.update_one({'_id': id}, {'$set': update_data})
+        result = collection.update_one({'_id': ObjectId(id)}, {'$set': update_data})
         return updateCalent(ok=result.modified_count > 0)
 
 class Mutation(graphene.ObjectType):
@@ -170,8 +173,13 @@ class Mutation(graphene.ObjectType):
 
 schema = graphene.Schema(query=Query, mutation=Mutation)
 
-app = Flask(__name__)   
-
-app.add_url_rule('/graphql', view_func=GraphQLView.as_view('graphql', schema=schema, graphiql=True))
+app.add_url_rule(
+    '/graphql',
+    view_func=GraphQLView.as_view(
+        'graphql',
+        schema=schema.graphql_schema,  # <-- Agrega .graphql_schema aquí
+        graphiql=True
+    )
+)
 if __name__ == '__main__':
     app.run(debug=True, port=5000, host='0.0.0.0')

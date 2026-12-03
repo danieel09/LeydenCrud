@@ -85,6 +85,7 @@ def eliminar_solar(id):
         return f"{eliminadoSolar.deleted_count} Calentador Solar eliminado exitosamente", 200
     else:
         return "Se requiere un id", 400
+    
 
 if __name__ == '__main__':
     app.run(debug=True, host='0.0.0.0', port=8080)
