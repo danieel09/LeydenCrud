@@ -3,8 +3,8 @@ FROM python:3.11-slim
 # Establece el directorio de trabajo dentro del contenedor. En este directorio se copiarán los archivos de la aplicación y se ejecutará el comando para iniciar la aplicación Flask.
 WORKDIR /app
 # Copia el archivo requirements.txt al directorio de trabajo en el contenedor. Este archivo contiene las dependencias necesarias para la aplicación Flask. Luego, se ejecuta el comando pip install para instalar estas dependencias dentro del contenedor.
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+COPY Requirements.txt .
+RUN pip install --no-cache-dir -r Requirements.txt
 # Copia todos los archivos de la aplicación Flask al directorio de trabajo en el contenedor. Esto incluye el archivo app.py y cualquier otro archivo necesario para la aplicación.
 COPY . .
 #Establece la variable de entorno FLASK_APP para indicar el archivo principal de la aplicación Flask. Luego, se expone el puerto 5000, que es el puerto predeterminado en el que Flask se ejecuta. Finalmente, se define el comando para iniciar la aplicación Flask cuando se ejecute el contenedor.

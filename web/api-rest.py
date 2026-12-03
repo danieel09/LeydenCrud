@@ -1,9 +1,13 @@
+import os
 from pymongo import MongoClient 
 from flask import Flask, request
 
 app = Flask(__name__)  
 
-Cliente = MongoClient('mongodb://root:root@mdb:27017/')
+MONGO_URI = os.getenv("MONGO_URI", "mongodb://localhost:27017/")
+Cliente = MongoClient(MONGO_URI)
+
+#Cliente = MongoClient('mongodb://root:root@mdb:27017/')
 db = Cliente.Leyden
 Solares = db.CalentadoresSolares
 Electricos = db.CalentadoresElectricos
@@ -16,6 +20,18 @@ def index():
 #Endpoint de Flask que define una ruta para la URL "/solares" y especifica que se aceptan solicitudes GET.
 @app.route('/solares', methods=['GET'])
 def solares():
+    try:
+        ListaSolares = list(Solares.find())
+        solares_list = "<H1>Calentadores Solares disponibles:</H1>\n"
+        for S in ListaSolares:
+            solares_list += f"<p>{S['id']} - {S['nombre']} - {S['tipo']}</p>\n"
+        return solares_list, 200
+    except NameError:
+        return "Coleccion no encontrada", 404
+
+#Endpoint de Flask que define una ruta para la URL "/solares/:id" y especifica que se aceptan solicitudes GET.
+@app.route('/solares/:id', methods=['GET'])
+def solar():
     if request.args.get('id'):
         try:
             id = int(request.args.get('id'))
@@ -25,32 +41,9 @@ def solares():
             else:
                 return "calentador solar no encontrado", 404
         except NameError:
-            print(NameError)
+            return "Id no encontrado", 404
     else:
-        try:
-            ListaSolares = list(Solares.find())
-            solares_list = "<H1>Calentadores Solares disponibles:</H1>\n"
-            for S in ListaSolares:
-                solares_list += f"<p>{S['nombre']} - {S['tipo']}</p>\n"
-            return solares_list, 200
-        except NameError:
-            print(NameError)
-
-#Endpoint de Flask que define una ruta para la URL "/electricos" y especifica que se aceptan solicitudes GET.
-@app.route('/electricos', methods=['GET'])
-def electricos():
-    if request.args.get('id'):
-        id = int(request.args.get('id'))
-        electrico = Electricos.find_one({"id": id})
-        if electrico:
-            return f"<H1>{electrico['nombre']} - {electrico['tipo']}</H1>", 200
-        else:
-            return "calentador electrico no encontrado", 404
-    else:
-        ListaElectricos = list(Electricos.find())
-        electricos_list = "<H1>Calentadores Electricos disponibles:</H1>\n"
-        for E in ListaElectricos:
-            electricos_list += f"<p>{E['nombre']} - {E['tipo']}</p>\n"
+        return "Se requiere un id", 400
 
 #Endpoint de Flask que define una ruta para la URL "/solares" y especifica que se aceptan solicitudes POST.
 @app.route('/solares', methods=['POST'])
@@ -67,20 +60,33 @@ def agregar_solar():
     else:
         return "Datos incompletos. Se requieren 'nombre' y 'tipo'.", 400
 
-@app.route('/electricos', methods=['POST'])
-def agregar_electricos():
+#Endpoint de Flask que define una ruta para la URL "/solares" y especifica que se aceptan solicitudes PUT.
+@app.route('/solares', methods=['PUT'])
+def actualizar_solar():
     data = request.get_json()
-    if 'nombre' in data and 'tipo' in data:
-        nuevoElectrico = {
-            "id":data["id"],
-            "nombre": data['nombre'],
-            "tipo": data['tipo']
-        }
-        Electricos.insert_one(nuevoElectrico)
-        return f"Calentador Solar '{nuevoElectrico['nombre']}' agregado exitosamente", 201
-    else:
-        return "Datos incompletos. Se requieren 'nombre' y 'tipo'.", 400
+    if 'id' in data:
+        if 'nombre' in data and 'tipo' in data:
+            busqueda = {"id": data['id']}
+            cambios = {"$set": {"nombre": data['nombre'], "tipo": data['tipo']}}
+            actualizadoSolar = Solares.update_one(busqueda, cambios)
 
+            return f"{actualizadoSolar.modified_count} Calentador Solar actualizado exitosamente", 200
+        else:
+            return "Datos incompletos. Se requieren 'nombre' y 'tipo'.", 400
+    else:
+        return "Se requiere un id", 400
+
+#Endpoint de Flask que define una ruta para la URL "/solares" y especifica que se aceptan solicitudes DELETE.
+@app.route('/solares', methods=['DELETE'])
+def eliminar_solar():
+    data = request.get_json()
+    if 'id' in data:
+        busqueda = {"id": data['id']}
+        eliminadoSolar = Solares.delete_one(busqueda)
+
+        return f"{eliminadoSolar.deleted_count} Calentador Solar eliminado exitosamente", 200
+    else:
+        return "Se requiere un id", 400
 
 if __name__ == '__main__':
     app.run(debug=True, host='0.0.0.0', port=8080)
