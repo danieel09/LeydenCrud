@@ -10,7 +10,6 @@ app = Flask(__name__)
 Cliente = MongoClient('mongodb://root:root@mdb:27017/')
 db = Cliente.Leyden
 Solares = db.CalentadoresSolares
-Electricos = db.CalentadoresElectricos
 
 #Endpoint de Flask que define una ruta para la URL raíz ("/") y especifica que se aceptan solicitudes GET.
 @app.route('/', methods=['GET'])

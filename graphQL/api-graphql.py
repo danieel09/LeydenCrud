@@ -1,4 +1,4 @@
-import os
+#import os
 import graphene
 
 from pymongo import MongoClient 
@@ -8,10 +8,12 @@ from bson.objectid import ObjectId
 
 app = Flask(__name__)   
 
-MONGO_URI = os.getenv('MONGO_URI', "mongodb://localhost:27017/")
-client = MongoClient(MONGO_URI)
-db = client['Leyden']
-collection = db['CalentadoresElectricos']
+#MONGO_URI = os.getenv('MONGO_URI', "mongodb://localhost:27017/")
+#client = MongoClient(MONGO_URI)
+
+Cliente = MongoClient('mongodb://root:root@mdb:27017/')
+db = Cliente.Leyden
+collection = db.CalentadoresElectricos
 
 
 class Calnt(graphene.ObjectType):
@@ -182,4 +184,4 @@ app.add_url_rule(
     )
 )
 if __name__ == '__main__':
-    app.run(debug=True, port=5000, host='0.0.0.0')
+    app.run(debug=True, host='0.0.0.0', port=5000)

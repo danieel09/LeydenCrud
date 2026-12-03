@@ -1,4 +1,5 @@
-flask
+Flask
+graphene>=3.4,<4
+graphql-core>=3.2,<3.3
+graphql-server[flask]>=3.0.0
 pymongo
-flask-graphql
-graphene
