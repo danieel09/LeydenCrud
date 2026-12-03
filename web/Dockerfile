@@ -10,6 +10,6 @@ COPY . .
 #Establece la variable de entorno FLASK_APP para indicar el archivo principal de la aplicación Flask. Luego, se expone el puerto 5000, que es el puerto predeterminado en el que Flask se ejecuta. Finalmente, se define el comando para iniciar la aplicación Flask cuando se ejecute el contenedor.
 ENV FLASK_APP=api-rest.py
 
-EXPOSE 6769
+EXPOSE 8080
 # El comando CMD se utiliza para especificar el comando que se ejecutará cuando se inicie el contenedor. En este caso, se ejecuta el comando "flask run" para iniciar la aplicación Flask, y se especifica que la aplicación debe escuchar en todas las interfaces de red (
-CMD ["flask", "run", "--host=0.0.0.0", "--port=6769"]
+CMD ["flask", "run", "--host=0.0.0.0", "--port=8080"]
