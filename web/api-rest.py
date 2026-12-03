@@ -30,18 +30,17 @@ def solares():
         return "Coleccion no encontrada", 404
 
 #Endpoint de Flask que define una ruta para la URL "/solares/:id" y especifica que se aceptan solicitudes GET.
-@app.route('/solares/:id', methods=['GET'])
-def solar():
-    if request.args.get('id'):
+@app.route('/solares/<int:id>', methods=['GET'])
+def solar(id):
+    if id:
         try:
-            id = int(request.args.get('id'))
             solar = Solares.find_one({"id": id})
             if solar:
-                return f"<H1>{solar['nombre']} - {solar['tipo']}</H1>", 200
+                return f"<h1>{solar['nombre']} - {solar['tipo']}</h1>", 200
             else:
                 return "calentador solar no encontrado", 404
         except NameError:
-            return "Id no encontrado", 404
+            return "Error al buscar el calentador", 404
     else:
         return "Se requiere un id", 400
 
