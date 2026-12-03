@@ -30,18 +30,17 @@ def solares():
         return "Coleccion no encontrada", 404
 
 #Endpoint de Flask que define una ruta para la URL "/solares/:id" y especifica que se aceptan solicitudes GET.
-@app.route('/solares/:id', methods=['GET'])
-def solar():
-    if request.args.get('id'):
+@app.route('/solares/<int:id>', methods=['GET'])
+def solar(id):
+    if id:
         try:
-            id = int(request.args.get('id'))
             solar = Solares.find_one({"id": id})
             if solar:
-                return f"<H1>{solar['nombre']} - {solar['tipo']}</H1>", 200
+                return f"<h1>{solar['nombre']} - {solar['tipo']}</h1>", 200
             else:
                 return "calentador solar no encontrado", 404
         except NameError:
-            return "Id no encontrado", 404
+            return "Error al buscar el calentador", 404
     else:
         return "Se requiere un id", 400
 
@@ -61,12 +60,12 @@ def agregar_solar():
         return "Datos incompletos. Se requieren 'nombre' y 'tipo'.", 400
 
 #Endpoint de Flask que define una ruta para la URL "/solares" y especifica que se aceptan solicitudes PUT.
-@app.route('/solares', methods=['PUT'])
-def actualizar_solar():
+@app.route('/solares/<int:id>', methods=['PUT'])
+def actualizar_solar(id):
     data = request.get_json()
-    if 'id' in data:
+    if id:
         if 'nombre' in data and 'tipo' in data:
-            busqueda = {"id": data['id']}
+            busqueda = {"id": id}
             cambios = {"$set": {"nombre": data['nombre'], "tipo": data['tipo']}}
             actualizadoSolar = Solares.update_one(busqueda, cambios)
 
@@ -77,11 +76,10 @@ def actualizar_solar():
         return "Se requiere un id", 400
 
 #Endpoint de Flask que define una ruta para la URL "/solares" y especifica que se aceptan solicitudes DELETE.
-@app.route('/solares', methods=['DELETE'])
-def eliminar_solar():
-    data = request.get_json()
-    if 'id' in data:
-        busqueda = {"id": data['id']}
+@app.route('/solares/<int:id>', methods=['DELETE'])
+def eliminar_solar(id):
+    if id:
+        busqueda = {"id": id}
         eliminadoSolar = Solares.delete_one(busqueda)
 
         return f"{eliminadoSolar.deleted_count} Calentador Solar eliminado exitosamente", 200
