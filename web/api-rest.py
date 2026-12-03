@@ -60,12 +60,12 @@ def agregar_solar():
         return "Datos incompletos. Se requieren 'nombre' y 'tipo'.", 400
 
 #Endpoint de Flask que define una ruta para la URL "/solares" y especifica que se aceptan solicitudes PUT.
-@app.route('/solares', methods=['PUT'])
-def actualizar_solar():
+@app.route('/solares/<int:id>', methods=['PUT'])
+def actualizar_solar(id):
     data = request.get_json()
-    if 'id' in data:
+    if id:
         if 'nombre' in data and 'tipo' in data:
-            busqueda = {"id": data['id']}
+            busqueda = {"id": id}
             cambios = {"$set": {"nombre": data['nombre'], "tipo": data['tipo']}}
             actualizadoSolar = Solares.update_one(busqueda, cambios)
 
@@ -76,11 +76,10 @@ def actualizar_solar():
         return "Se requiere un id", 400
 
 #Endpoint de Flask que define una ruta para la URL "/solares" y especifica que se aceptan solicitudes DELETE.
-@app.route('/solares', methods=['DELETE'])
-def eliminar_solar():
-    data = request.get_json()
-    if 'id' in data:
-        busqueda = {"id": data['id']}
+@app.route('/solares/<int:id>', methods=['DELETE'])
+def eliminar_solar(id):
+    if id:
+        busqueda = {"id": id}
         eliminadoSolar = Solares.delete_one(busqueda)
 
         return f"{eliminadoSolar.deleted_count} Calentador Solar eliminado exitosamente", 200
