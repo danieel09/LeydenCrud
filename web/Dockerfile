@@ -1,5 +1,5 @@
 # Para crerar una imagen de Docker para una aplicación Flask, puedes usar el siguiente Dockerfile. Este archivo define la configuración necesaria para construir la imagen y ejecutar la aplicación Flask dentro de un contenedor Docker.
-FROM python:3.9-slim-buster
+FROM python:3.11-slim
 # Establece el directorio de trabajo dentro del contenedor. En este directorio se copiarán los archivos de la aplicación y se ejecutará el comando para iniciar la aplicación Flask.
 WORKDIR /app
 # Copia el archivo requirements.txt al directorio de trabajo en el contenedor. Este archivo contiene las dependencias necesarias para la aplicación Flask. Luego, se ejecuta el comando pip install para instalar estas dependencias dentro del contenedor.

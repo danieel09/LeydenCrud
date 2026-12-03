@@ -17,12 +17,15 @@ def index():
 @app.route('/solares', methods=['GET'])
 def solares():
     if request.args.get('id'):
-        id = int(request.args.get('id'))
-        solar = Solares.find_one({"id": id})
-        if solar:
-            return f"<H1>{solar['nombre']} - {solar['tipo']}</H1>", 200
-        else:
-            return "calentador solar no encontrado", 404
+        try:
+            id = int(request.args.get('id'))
+            solar = Solares.find_one({"id": id})
+            if solar:
+                return f"<H1>{solar['nombre']} - {solar['tipo']}</H1>", 200
+            else:
+                return "calentador solar no encontrado", 404
+        except NameError:
+            print(NameError)
     else:
         try:
             ListaSolares = list(Solares.find())
@@ -56,8 +59,8 @@ def agregar_solar():
     if 'nombre' in data and 'tipo' in data:
         nuevoSolar = {
             "id":data["id"],
-            "nombre": data['title'],
-            "tipo": data['author']
+            "nombre": data['nombre'],
+            "tipo": data['tipo']
         }
         Solares.insert_one(nuevoSolar)
         return f"Calentador Solar '{nuevoSolar['nombre']}' agregado exitosamente", 201
@@ -70,8 +73,8 @@ def agregar_electricos():
     if 'nombre' in data and 'tipo' in data:
         nuevoElectrico = {
             "id":data["id"],
-            "nombre": data['title'],
-            "tipo": data['author']
+            "nombre": data['nombre'],
+            "tipo": data['tipo']
         }
         Electricos.insert_one(nuevoElectrico)
         return f"Calentador Solar '{nuevoElectrico['nombre']}' agregado exitosamente", 201
