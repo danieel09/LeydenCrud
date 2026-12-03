@@ -1,7 +1,33 @@
+--------------------------------------
+#Crear el contenedor para REST
+--------------------------------------
+cd web
+docker build -t api-rest:1.0 ./
+
+--------------------------------------
+#Crear el contenedor para GraphQL
+--------------------------------------
+cd graphQL
+docker build -t api-graphql:1.0 ./
+
+--------------------------------------
 #Crear la red de Docker
-
+--------------------------------------
+cd db
 docker network create leyden-net
+docker build -t leyden-db:1.0 ./
 
+--------------------------------------
+#Correr contenedores
+--------------------------------------
+docker run -d --name mdb --network leyden-net -p 27017:27017 leyden-db:1.0
+docker run -d --name rest --network leyden-net -p 8080:8080 api-rest:1.0
+
+
+
+--------------------------------------
+#Otros comandos
+--------------------------------------
 #Construir y levantar el contenedor de la BD (mdb) con volumen persistente
 #Desde la carpeta donde está tu Dockerfile de MongoDB y datosPersistentes.js:
 
@@ -12,7 +38,7 @@ docker run -d --name mdb --network leyden-net -v leyden_mongo_data:/data/db -p 2
 #Construir y levantar el contenedor de REST (rest-api)
 #Desde la carpeta de tu servicio REST:
 
-docker build -t api-rest .
+
 
 docker run -d --name rest-api --network leyden-net -e MONGO_URI="mongodb://root:root@mdb:27017/Leyden?authSource=admin" -p 8080:8080 api-rest
 

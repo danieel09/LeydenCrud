@@ -1,13 +1,13 @@
-import os
+#import os
 from pymongo import MongoClient 
 from flask import Flask, request
 
 app = Flask(__name__)  
 
-MONGO_URI = os.getenv("MONGO_URI", "mongodb://localhost:27017/")
-Cliente = MongoClient(MONGO_URI)
+#MONGO_URI = os.getenv("MONGO_URI", "mongodb://localhost:27017/")
+#Cliente = MongoClient(MONGO_URI)
 
-#Cliente = MongoClient('mongodb://root:root@mdb:27017/')
+Cliente = MongoClient('mongodb://root:root@mdb:27017/')
 db = Cliente.Leyden
 Solares = db.CalentadoresSolares
 Electricos = db.CalentadoresElectricos
