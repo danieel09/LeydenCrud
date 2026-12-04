@@ -15,10 +15,14 @@ Cliente = MongoClient('mongodb://root:root@mdb:27017/')
 db = Cliente.Leyden
 collection = db.CalentadoresElectricos
 
+@app.route('/', methods=['GET'])
+def index():
+    return "Bienvenido a Leyden GraphQL, ahora tambien en Kubernetes", 200
 
 class Calnt(graphene.ObjectType):
     id = graphene.ID()
     name = graphene.String()
+    type = graphene.String()
     capCal = graphene.String()
     amp = graphene.String()
     kw = graphene.String()
@@ -29,6 +33,21 @@ class Calnt(graphene.ObjectType):
     capTermica = graphene.String()
     precio = graphene.String()
 
+def doc_a_calnt(doc):
+    return Calnt(
+        id=str(doc.get('_id')),
+        name=doc.get('nombre'),
+        type=doc.get('tipo'),
+        capCal=doc.get('capCalentamiento'),
+        amp=doc.get('amperaje'),
+        kw=doc.get('potencia'),
+        calibre=doc.get('calibre'),
+        interruptor=doc.get('interruptor'),
+        capAgua=doc.get('capAgua'),
+        medidas=doc.get('medidas'),
+        capTermica=doc.get('capTermica'),
+        precio=doc.get('precio')
+    )
 
 class Query(graphene.ObjectType):
     Calentador = graphene.Field(Calnt, id=graphene.ID(required=True))
@@ -37,44 +56,18 @@ class Query(graphene.ObjectType):
     def resolve_Calentador(self, info, id):
         calentador_data = collection.find_one({'_id': ObjectId(id)})
         if calentador_data:
-            return Calnt(
-                id=str(calentador_data['_id']),
-                name=calentador_data['name'],
-                capCal=calentador_data['capCal'],
-                amp=calentador_data['amp'],
-                kw=calentador_data['kw'],
-                calibre=calentador_data['calibre'],
-                interruptor=calentador_data['interruptor'],
-                capAgua=calentador_data['capAgua'],
-                medidas=calentador_data['medidas'],
-                capTermica=calentador_data['capTermica'],
-                precio=calentador_data['precio']
-            )
+            return doc_a_calnt(calentador_data)
         return None
 
     def resolve_Calentadores(self, info):
         calentadores_data = collection.find()
-        return [
-            Calnt(
-                id=str(calentador['_id']),
-                name=calentador['name'],
-                capCal=calentador['capCal'],
-                amp=calentador['amp'],
-                kw=calentador['kw'],
-                calibre=calentador['calibre'],
-                interruptor=calentador['interruptor'],
-                capAgua=calentador['capAgua'],
-                medidas=calentador['medidas'],
-                capTermica=calentador['capTermica'],
-                precio=calentador['precio']
-            )
-            for calentador in calentadores_data
-        ]
+        return [doc_a_calnt(calentador) for calentador in calentadores_data]
 
 class newCalent(graphene.Mutation):
     class Arguments:
         name = graphene.String(required=True)
         capCal = graphene.String(required=True)
+        type = graphene.String(required=True)
         amp = graphene.String(required=True)
         kw = graphene.String(required=True)
         calibre = graphene.Int(required=True)
@@ -86,12 +79,13 @@ class newCalent(graphene.Mutation):
 
     calentador = graphene.Field(Calnt)
 
-    def mutate(self, info, name, capCal, amp, kw, calibre, interruptor, capAgua, medidas, capTermica, precio):
+    def mutate(self, info, name, type, capCal, amp, kw, calibre, interruptor, capAgua, medidas, capTermica, precio):
         calentador_data = {
-            'name': name,
-            'capCal': capCal,
-            'amp': amp,
-            'kw': kw,
+            'nombre': name,
+            'tipo': type,
+            'capCalentamiento': capCal,
+            'amperaje': amp,
+            'potencia': kw,
             'calibre': calibre,
             'interruptor': interruptor,
             'capAgua': capAgua,
@@ -101,19 +95,7 @@ class newCalent(graphene.Mutation):
         }
         result = collection.insert_one(calentador_data)
         calentador_data['_id'] = result.inserted_id
-        return newCalent(calentador=Calnt(
-            id=str(calentador_data['_id']),
-            name=calentador_data['name'],
-            capCal=calentador_data['capCal'],
-            amp=calentador_data['amp'],
-            kw=calentador_data['kw'],
-            calibre=calentador_data['calibre'],
-            interruptor=calentador_data['interruptor'],
-            capAgua=calentador_data['capAgua'],
-            medidas=calentador_data['medidas'],
-            capTermica=calentador_data['capTermica'],
-            precio=calentador_data['precio']
-        ))
+        return newCalent(calentador=doc_a_calnt(calentador_data))
 
 
 class deleteCalent(graphene.Mutation):
@@ -130,6 +112,7 @@ class updateCalent(graphene.Mutation):
     class Arguments:
         id = graphene.ID(required=True)
         name = graphene.String()
+        type = graphene.String()
         capCal = graphene.String()
         amp = graphene.String()
         kw = graphene.String()
@@ -142,16 +125,18 @@ class updateCalent(graphene.Mutation):
 
     ok = graphene.Boolean()
 
-    def mutate(self, info, id, name=None, capCal=None, amp=None, kw=None, calibre=None, interruptor=None, capAgua=None, medidas=None, capTermica=None, precio=None):
+    def mutate(self, info, id, name=None, type=None, capCal=None, amp=None, kw=None, calibre=None, interruptor=None, capAgua=None, medidas=None, capTermica=None, precio=None):
         update_data = {}
         if name is not None:
-            update_data['name'] = name
+            update_data['nombre'] = name
+        if type is not None:
+            update_data['tipo'] = type
         if capCal is not None:
-            update_data['capCal'] = capCal
+            update_data['capCalentamiento'] = capCal
         if amp is not None:
-            update_data['amp'] = amp
+            update_data['amperaje'] = amp
         if kw is not None:
-            update_data['kw'] = kw
+            update_data['potencia'] = kw
         if calibre is not None:
             update_data['calibre'] = calibre
         if interruptor is not None:
@@ -179,9 +164,10 @@ app.add_url_rule(
     '/graphql',
     view_func=GraphQLView.as_view(
         'graphql',
-        schema=schema.graphql_schema,  # <-- Agrega .graphql_schema aquí
+        schema=schema.graphql_schema,
         graphiql=True
     )
 )
+
 if __name__ == '__main__':
     app.run(debug=True, host='0.0.0.0', port=5000)

@@ -14,7 +14,7 @@ Solares = db.CalentadoresSolares
 #Endpoint de Flask que define una ruta para la URL raíz ("/") y especifica que se aceptan solicitudes GET.
 @app.route('/', methods=['GET'])
 def index():
-    return "Bienvenido a Leyden, ahora tambien en Kubernetes", 200
+    return "Bienvenido a Leyden REST, ahora tambien en Kubernetes", 200
 
 #Endpoint de Flask que define una ruta para la URL "/solares" y especifica que se aceptan solicitudes GET.
 @app.route('/solares', methods=['GET'])
