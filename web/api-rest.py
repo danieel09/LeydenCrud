@@ -23,7 +23,7 @@ def solares():
         ListaSolares = list(Solares.find())
         solares_list = "<H1>Calentadores Solares disponibles:</H1>\n"
         for S in ListaSolares:
-            solares_list += f"<p>{S['id']} - {S['nombre']} - {S['tipo']}</p>\n"
+            solares_list += f"<p>\nid: {S['id']}\nnombre: {S['nombre']}\ntipo: {S['tipo']}\ncapacidad: {S['capLitros']}\nmaterial: {S['material']}\nregaderas: {S['usoRegaderas']}\nprecio: {S['precio']}\n</p>\n"
         return solares_list, 200
     except NameError:
         return "Coleccion no encontrada", 404
@@ -35,7 +35,7 @@ def solar(id):
         try:
             solar = Solares.find_one({"id": id})
             if solar:
-                return f"<h1>{solar['nombre']} - {solar['tipo']}</h1>", 200
+                return f"<h1>\nnombre: {solar['nombre']}\ntipo: {solar['tipo']}\ncapacidad: {solar['capLitros']}\nmaterial: {solar['material']}\nregaderas: {solar['usoRegaderas']}\nprecio: {solar['precio']}\n</h1>", 200
             else:
                 return "calentador solar no encontrado", 404
         except NameError:
@@ -47,11 +47,15 @@ def solar(id):
 @app.route('/solares', methods=['POST'])
 def agregar_solar():
     data = request.get_json()
-    if 'nombre' in data and 'tipo' in data:
+    if 'nombre' in data and 'tipo' in data and 'capLitros' in data and 'material' in data and 'usoRegaderas' in data and 'precio' in data:
         nuevoSolar = {
             "id":data["id"],
             "nombre": data['nombre'],
-            "tipo": data['tipo']
+            "tipo": data['tipo'],
+            "capLitros": data['capLitros'],
+            "material": data['material'],
+            "usoRegaderas": data['usoRegaderas'],
+            "precio": data['precio'],
         }
         Solares.insert_one(nuevoSolar)
         return f"Calentador Solar '{nuevoSolar['nombre']}' agregado exitosamente", 201
@@ -65,7 +69,8 @@ def actualizar_solar(id):
     if id:
         if 'nombre' in data and 'tipo' in data:
             busqueda = {"id": id}
-            cambios = {"$set": {"nombre": data['nombre'], "tipo": data['tipo']}}
+            cambios = {"$set": {"nombre": data['nombre'], "tipo": data['tipo'], "capLitros": data['capLitros'],
+                                "material": data['material'], "usoRegaderas": data['usoRegaderas'], "precio": data['precio'],}}
             actualizadoSolar = Solares.update_one(busqueda, cambios)
 
             return f"{actualizadoSolar.modified_count} Calentador Solar actualizado exitosamente", 200
