@@ -1,21 +1,22 @@
 --------------------------------------
 #Crear la red de Docker
 --------------------------------------
-cd db
 docker network create leyden-net
-docker build -t leyden-db:1.0 ./
+
+--------------------------------------
+#Crear el contenedor para la BD en MongoDB
+--------------------------------------
+docker build -t leyden-db:1.0 ./db
 
 --------------------------------------
 #Crear el contenedor para REST
 --------------------------------------
-cd web
-docker build -t api-rest:1.0 ./
+docker build -t api-rest:1.0 ./web
 
 --------------------------------------
 #Crear el contenedor para GraphQL
 --------------------------------------
-cd graphQL
-docker build -t api-graphql:1.0 ./
+docker build -t api-graphql:1.0 ./graphQL
 
 --------------------------------------
 #Correr contenedores
