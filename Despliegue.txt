@@ -23,30 +23,3 @@ docker build -t api-graphql:1.0 ./
 docker run -d --name mdb --network leyden-net -p 27017:27017 leyden-db:1.0
 docker run -d --name rest --network leyden-net -p 8080:8080 api-rest:1.0
 docker run -d --name graph --network leyden-net -p 5000:5000 api-graphql:1.0
-
-
-
---------------------------------------
-#Otros comandos
---------------------------------------
-#Construir y levantar el contenedor de la BD (mdb) con volumen persistente
-#Desde la carpeta donde está tu Dockerfile de MongoDB y datosPersistentes.js:
-
-docker build -t leyden-db .
-
-docker run -d --name mdb --network leyden-net -v leyden_mongo_data:/data/db -p 27017:27017 leyden-db 
-
-#Construir y levantar el contenedor de REST (rest-api)
-#Desde la carpeta de tu servicio REST:
-
-
-
-docker run -d --name rest-api --network leyden-net -e MONGO_URI="mongodb://root:root@mdb:27017/Leyden?authSource=admin" -p 8080:8080 api-rest
-
-#Revisar logs y probar en Postman
-#Mira que ambos estén corriendo sin errores:
-
-Bash
-docker ps
-docker logs mdb
-docker logs rest-api
