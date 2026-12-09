@@ -24,3 +24,12 @@ docker build -t api-graphql:1.0 ./graphQL
 docker run -d --name mdb --network leyden-net -p 27017:27017 leyden-db:1.0
 docker run -d --name rest --network leyden-net -p 8080:8080 api-rest:1.0
 docker run -d --name graph --network leyden-net -p 5000:5000 api-graphql:1.0
+
+--------------------------------------
+#Correr kubernetes
+--------------------------------------
+kubectl apply -f ./k8s/leyden.yaml
+kubectl get pods -n leyden -w
+kubectl -n leyden port-forward svc/leyden-rest 8080:8080
+kubectl -n leyden port-forward svc/leyden-graphql 5000:5000
+
