@@ -46,6 +46,7 @@ kubectl -n leyden get pods
 ```
 ### Paso 4: Exponer los puertos para hacer pruebas en Postman
 Ejecuta el siguiente comando para abrir en tu entorno el puerto conectado al servicio para poder hacer pruebas localmente.
+
 ---
 Para la API REST
 ```bash
