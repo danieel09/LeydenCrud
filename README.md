@@ -98,3 +98,6 @@ docker run -d --name mdb --network leyden-net -p 27017:27017 leyden-db:1.0
 docker run -d --name rest --network leyden-net -p 8080:8080 api-rest:1.0
 docker run -d --name graph --network leyden-net -p 5000:5000 api-graphql:1.0
 ```
+---
+## Conclusiones del equipo de desarrolladores
+Esta práctica nos permitió comprender la importancia de los contenedores y de Kubernetes en un ambiente profesional, ya que pasamos de contenedores locales a un despliegue escalable. Logramos unir lo visto en clase al desplegar varios servicios, una API REST y una API GraphQL, sobre una misma base de datos. Asimismo, aprendimos a construir proyectos portables y fáciles de mantener gracias al uso de contenedores, pasando después a utilizar un archivo .yaml para levantar todo el proyecto de forma ordenada en Kubernetes. Al final, lo más valioso es entender cómo es que encajan todas esas capas como un todo, y tener claro dónde revisar para resolver cualquier tipo de problema.
