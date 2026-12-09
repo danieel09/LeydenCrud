@@ -31,7 +31,31 @@ LeydenCrud/
 ├── docker-compose.yml            # Orquestación de contenedores y red interna
 └── README.md                     # Documentación del proyecto
 ```
-
+---
+## Prueba el proyecto con kubernetes 
+### Paso 1: Clonar el repositorio
+### Paso 2: Aplicar el manifiesto yaml
+Ejecuta el siguiente comando para hacer el despliegue del clúster de Kubernetes
+```bash
+kubectl apply -f .\k8s\leyden.yaml
+```
+### Paso 3: Revisar que los pods estén corriendo
+Ejecuta el siguiente comando para solicitar la lista de pods activos
+```bash
+kubectl -n leyden get pods
+```
+### Paso 4: Exponer los puertos para hacer pruebas en Postman
+Ejecuta el siguiente comando para abrir en tu entorno el puerto conectado al servicio para poder hacer pruebas localmente.
+---
+Para la API REST
+```bash
+kubectl -n leyden port-forward svc/leyden-rest 8080:8080
+```
+---
+Para la Api GraphQL
+```bash
+kubectl -n leyden port-forward svc/leyden-graphql 5000:5000
+```
 ---
 ## Prueba las imágenes con Docker Desktop
 ### Paso 1: Clonar el repositorio
