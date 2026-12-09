@@ -60,6 +60,9 @@ kubectl -n leyden port-forward svc/leyden-graphql 5000:5000
 ## Prueba las imágenes con Docker Desktop
 ### Paso 1: Clonar el repositorio
 ### Paso 2: Crear una cadena de conexión
+
+
+
 Ejecuta los siguientes comandos para crear la red de docker: 
 ```bash
 cd db                             # Nos lleva a la carpeta de la base de datos
