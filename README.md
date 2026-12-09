@@ -32,7 +32,7 @@ LeydenCrud/
 └── README.md                     # Documentación del proyecto
 ```
 ---
-## Prueba el proyecto con kubernetes 
+## Prueba el proyecto con kubernetes (Fase 2)
 ### Paso 1: Clonar el repositorio
 ### Paso 2: Aplicar el manifiesto yaml
 Ejecuta el siguiente comando para hacer el despliegue del clúster de Kubernetes
@@ -58,7 +58,7 @@ Para la Api GraphQL
 kubectl -n leyden port-forward svc/leyden-graphql 5000:5000
 ```
 ---
-## Prueba las imágenes con Docker Desktop
+## Prueba las imágenes con Docker Desktop (Fase 1)
 ### Paso 1: Clonar el repositorio
 ### Paso 2: Crear una cadena de conexión
 ---
