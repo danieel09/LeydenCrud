@@ -1,13 +1,13 @@
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: practica
+  name: leyden
 ---
 apiVersion: v1
 kind: Service
 metadata:
   name: mdb
-  namespace: practica
+  namespace: leyden
 spec:
   clusterIP: None
   selector:
@@ -19,7 +19,7 @@ apiVersion: apps/v1
 kind: StatefulSet
 metadata:
   name: mdb
-  namespace: practica
+  namespace: leyden
 spec:
   serviceName: mdb
   selector:
@@ -32,7 +32,12 @@ spec:
     spec:
       containers:
         - name: mongodb
-          image: jeviermedinag/biblioteca-mongo:1.0
+          image: 24310150/leyden-db-image:latest
+          env:
+            - name: MONGO_INITDB_ROOT_USERNAME
+              value: "root"
+            - name: MONGO_INITDB_ROOT_PASSWORD
+              value: "root"
           volumeMounts:
             - name: mongo-data
               mountPath: /data/db
@@ -61,21 +66,21 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: biblioteca-web
-  namespace: practica
+  name: leyden-rest
+  namespace: leyden
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: biblioteca-web
+      app: leyden-rest
   template:
     metadata:
       labels:
-        app: biblioteca-web
+        app: leyden-rest
     spec:
       initContainers:
         - name: wait-for-mongodb
-          image: jeviermedinag/biblioteca-web:despliegue
+          image: 24310150/leyden-rest-image:1.0
           command: [python, -c]
           args:
             - |
@@ -91,8 +96,8 @@ spec:
                           raise
                       time.sleep(2)
       containers:
-        - name: web
-          image: jeviermedinag/biblioteca-web:despliegue
+        - name: rest
+          image: 24310150/leyden-rest-image:1.0
           ports:
             - containerPort: 8080
           readinessProbe:
@@ -107,10 +112,67 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: biblioteca-web
-  namespace: practica
+  name: leyden-rest
+  namespace: leyden
 spec:
   selector:
-    app: biblioteca-web
+    app: leyden-rest
   ports:
     - port: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: leyden-graphql
+  namespace: leyden
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: leyden-graphql
+  template:
+    metadata:
+      labels:
+        app: leyden-graphql
+    spec:
+      initContainers:
+        - name: wait-for-mongodb
+          image: 24310150/leyden-graphql-image:1.0
+          command: [python, -c]
+          args:
+            - |
+              import socket
+              import time
+
+              for attempt in range(60):
+                  try:
+                      with socket.create_connection(("mdb", 27017), timeout=2):
+                          break
+                  except OSError:
+                      if attempt == 59:
+                          raise
+                      time.sleep(2)
+      containers:
+        - name: graphql
+          image: 24310150/leyden-graphql-image:1.0
+          ports:
+            - containerPort: 5000
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 5000
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 5000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: leyden-graphql
+  namespace: leyden
+spec:
+  selector:
+    app: leyden-graphql
+  ports:
+    - port: 5000
